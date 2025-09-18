@@ -1,0 +1,30 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Удаление задачи - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h2 class="mb-0">🗑️ Удаление задачи</h2>
+            </div>
+            <div class="card-body">
+                <p class="lead">Вы уверены, что хотите удалить задачу?</p>
+                <div class="alert alert-warning">
+                    <strong>"{{ task.title }}"</strong><br>
+                    <small>Создана: {{ task.created_at|date:"d.m.Y H:i" }}</small>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Да, удалить</button>
+                        <a href="{% url 'task_list' %}" class="btn btn-secondary">Нет, отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

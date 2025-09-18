@@ -1,0 +1,82 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Мои задачи</h2>
+    <a href="{% url 'task_create' %}" class="btn btn-primary">➕ Добавить задачу</a>
+</div>
+
+<!-- Панель фильтров и статистика -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="btn-group" role="group">
+                    <a href="?status=all" class="btn {% if status_filter == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        Все <span class="badge bg-secondary">{{ total_count }}</span>
+                    </a>
+                    <a href="?status=active" class="btn {% if status_filter == 'active' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                        Активные <span class="badge bg-secondary">{{ active_count }}</span>
+                    </a>
+                    <a href="?status=completed" class="btn {% if status_filter == 'completed' %}btn-success{% else %}btn-outline-success{% endif %}">
+                        Выполненные <span class="badge bg-secondary">{{ completed_count }}</span>
+                    </a>
+                </div>
+            </div>
+<div class="col-md-6 text-md-end">
+    <small class="text-muted">
+        Активных: <strong>{{ active_count }}</strong> |
+        Выполненных: <strong>{{ completed_count }}</strong> |
+        Всего: <strong>{{ total_count }}</strong>
+    </small>
+</div>
+        </div>
+    </div>
+</div>
+
+{% if tasks %}
+<div class="list-group">
+    {% for task in tasks %}
+    <div class="list-group-item list-group-item-action {% if task.is_completed %}list-group-item-light{% endif %}">
+        <div class="d-flex w-100 justify-content-between align-items-center">
+            <div class="me-3">
+                <form action="{% url 'toggle_task_status' task.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-sm {% if task.is_completed %}btn-outline-success{% else %}btn-outline-secondary{% endif %} border-0 p-0">
+                        {% if task.is_done %}✅{% else %}⭕{% endif %}
+                    </button>
+                </form>
+            </div>
+
+            <div class="flex-grow-1">
+                <h5 class="mb-1 {% if task.is_done %}text-decoration-line-through text-muted{% endif %}">
+                    {{ task.title }}
+                </h5>
+                {% if task.description %}
+                <p class="mb-1 text-muted small">{{ task.description|truncatewords:10 }}</p>
+                {% endif %}
+                <small class="text-muted">Создано: {{ task.created_at|date:"d.m.Y H:i" }}</small>
+            </div>
+
+            <div class="btn-group btn-group-sm ms-3">
+                <a href="{% url 'task_detail' task.pk %}" class="btn btn-outline-info">👁️</a>
+                <a href="{% url 'task_update' task.pk %}" class="btn btn-outline-warning">✏️</a>
+                <a href="{% url 'task_delete' task.pk %}" class="btn btn-outline-danger">🗑️</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    {% if status_filter == 'all' %}
+    🎉 У вас пока нет задач! Нажмите "Добавить задачу", чтобы создать первую.
+    {% elif status_filter == 'active' %}
+    🎉 Нет активных задач! Все задачи выполнены или создайте новую.
+    {% else %}
+    📝 Пока нет выполненных задач.
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
